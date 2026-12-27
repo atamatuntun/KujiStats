@@ -1,5 +1,5 @@
 
-import json,re,time,urllib.request
+import json,re,time,unicodedata,urllib.request
 from html.parser import HTMLParser
 from datetime import datetime,timezone,timedelta
 
@@ -57,15 +57,25 @@ TIERS={
  'miniloto':['1等','2等','3等','4等'],
 }
 def parse_prizes(rows,tiers):
-    out={}
+    out={};cur=None
+    alias={'セット・ストレート':'セット（ストレート）','セット・ボックス':'セット（ボックス）'}
     for c in rows:
-        if len(c)<3+len(tiers) or not c[0].isdigit():continue
-        if not re.fullmatch(r'\d{4}/\d{2}/\d{2}',c[1]):continue
-        vals={}
-        for tier,cell in zip(tiers,c[3:3+len(tiers)]):
-            nums=re.findall(r'[\d,]+',cell)
-            if len(nums)>=2:vals[tier]=int(nums[-1].replace(',',''))
-        if vals:out[c[0]]=vals
+        c=[unicodedata.normalize('NFKC',x).strip() for x in c]
+        m=re.fullmatch(r'No\.(\d+)',c[0]) if c else None
+        if m:cur=m.group(1);continue
+        if cur and len(c)>=3 and c[0] in tiers+list(alias):
+            nums=re.findall(r'[\d,]+',c[-1])
+            if nums:out.setdefault(cur,{})[alias.get(c[0],c[0])]=int(nums[-1].replace(',',''))
+            continue
+        if len(c)>=3 and c[0].isdigit() and re.fullmatch(r'\d{4}[/-]\d{2}[/-]\d{2}',c[1]):
+            vals={};cells=c[3:]
+            if len(cells)>=2*len(tiers) and all(re.fullmatch(r'[\d,]+',x) for x in cells[:2*len(tiers)]):
+                for i,tier in enumerate(tiers):vals[tier]=int(cells[2*i+1].replace(',',''))
+            else:
+                for tier,cell in zip(tiers,cells):
+                    nums=re.findall(r'[\d,]+',cell)
+                    if len(nums)>=2:vals[tier]=int(nums[-1].replace(',',''))
+            if vals:out[c[0]]=vals
     return out
 
 year=datetime.now(timezone(timedelta(hours=9))).year
@@ -88,7 +98,8 @@ try:prizes=json.load(open('data.json')).get('prizes',{})
 except Exception:pass
 for key,tiers in TIERS.items():
     try:
-        got=parse_prizes(get(f'https://www.mk-mode.com/rails/loto/{key}'),tiers)
+        rows=get(f'https://www.mk-mode.com/rails/loto/{key}');got=parse_prizes(rows,tiers)
+        if not got:print(key,'prize sample',rows[:8])
         prizes.setdefault(key,{}).update(got);print(key,'prizes',len(got),sorted(got)[-1:] if got else [])
     except Exception as e:print(key,'prize NG',e)
     time.sleep(0.4)
