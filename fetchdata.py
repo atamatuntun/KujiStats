@@ -1,0 +1,69 @@
+
+import json,re,time,urllib.request
+from html.parser import HTMLParser
+from datetime import datetime,timezone,timedelta
+
+class Tables(HTMLParser):
+    def __init__(self):
+        super().__init__();self.rows=[];self.row=None;self.cell=None
+    def handle_starttag(self,t,a):
+        if t=='tr':self.row=[]
+        if t in('td','th') and self.row is not None:self.cell=''
+    def handle_data(self,d):
+        if self.cell is not None:self.cell+=d
+    def handle_endtag(self,t):
+        if t in('td','th') and self.cell is not None:
+            self.row.append(' '.join(self.cell.split()));self.cell=None
+        if t=='tr' and self.row:
+            self.rows.append(self.row);self.row=None
+
+def get(url):
+    req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 (personal lottery stats)'})
+    with urllib.request.urlopen(req,timeout=30) as r:
+        html=r.read().decode('utf-8','ignore')
+    p=Tables();p.feed(html);return p.rows
+
+def parse(rows,kind):
+    out=[]
+    for c in rows:
+        if len(c)<3:continue
+        m=re.fullmatch(r'第(\d+)回',c[0])
+        if not m or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',c[1]):continue
+        no,date=int(m.group(1)),c[1]
+        if kind=='numbers':
+            s=c[2].strip()
+            if not s.isdigit():continue
+            out.append({'no':no,'date':date,'nums':[int(x) for x in s],'bonus':[]})
+        else:
+            parts=c[2].split('ボーナス')
+            nums=[int(x) for x in re.findall(r'\d+',parts[0])]
+            bonus=[int(x) for x in re.findall(r'\d+',parts[1])] if len(parts)>1 else []
+            out.append({'no':no,'date':date,'nums':nums,'bonus':bonus})
+    return out
+
+GAMES={
+ 'numbers3':('numbers',1994,lambda y:f'https://hakuei19.github.io/note-portal/data/numbers3/{y}/'),
+ 'numbers4':('numbers',1994,lambda y:f'https://hakuei19.github.io/note-portal/data/numbers4/{y}/'),
+ 'loto6':('loto',2000,lambda y:f'https://kuji-data.com/loto6/archive/{y}.html'),
+ 'loto7':('loto',2013,lambda y:f'https://kuji-data.com/loto7/archive/{y}.html'),
+ 'miniloto':('loto',1999,lambda y:f'https://kuji-data.com/miniloto/archive/{y}.html'),
+ 'bingo5':('loto',2017,lambda y:f'https://kuji-data.com/bingo5/archive/{y}.html'),
+}
+year=datetime.now(timezone(timedelta(hours=9))).year
+data={}
+for key,(kind,start,url) in GAMES.items():
+    found={}
+    for y in range(start,year+1):
+        try:
+            for d in parse(get(url(y)),kind):found[d['no']]=d
+            print(key,y,'ok',len(found))
+        except Exception as e:
+            print(key,y,'NG',e)
+        time.sleep(0.4)
+    arr=[found[k] for k in sorted(found)]
+    missing=[i for i in range(1,arr[-1]['no']+1) if i not in found] if arr else []
+    print(key,'total',len(arr),'latest',arr[-1] if arr else None,'missing',missing[:20],len(missing))
+    data[key]=arr
+out={'updated':datetime.now(timezone(timedelta(hours=9))).isoformat(),'games':data}
+open('data.json','w').write(json.dumps(out,ensure_ascii=False,separators=(',',':')))
+print('wrote data.json')
