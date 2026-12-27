@@ -49,6 +49,25 @@ GAMES={
  'miniloto':('loto',1999,lambda y:f'https://kuji-data.com/miniloto/archive/{y}.html'),
  'bingo5':('loto',2017,lambda y:f'https://kuji-data.com/bingo5/archive/{y}.html'),
 }
+TIERS={
+ 'numbers3':['ストレート','ボックス','セット（ストレート）','セット（ボックス）','ミニ'],
+ 'numbers4':['ストレート','ボックス','セット（ストレート）','セット（ボックス）'],
+ 'loto6':['1等','2等','3等','4等','5等'],
+ 'loto7':['1等','2等','3等','4等','5等','6等'],
+ 'miniloto':['1等','2等','3等','4等'],
+}
+def parse_prizes(rows,tiers):
+    out={}
+    for c in rows:
+        if len(c)<3+len(tiers) or not c[0].isdigit():continue
+        if not re.fullmatch(r'\d{4}/\d{2}/\d{2}',c[1]):continue
+        vals={}
+        for tier,cell in zip(tiers,c[3:3+len(tiers)]):
+            nums=re.findall(r'[\d,]+',cell)
+            if len(nums)>=2:vals[tier]=int(nums[-1].replace(',',''))
+        if vals:out[c[0]]=vals
+    return out
+
 year=datetime.now(timezone(timedelta(hours=9))).year
 data={}
 for key,(kind,start,url) in GAMES.items():
@@ -64,6 +83,15 @@ for key,(kind,start,url) in GAMES.items():
     missing=[i for i in range(1,arr[-1]['no']+1) if i not in found] if arr else []
     print(key,'total',len(arr),'latest',arr[-1] if arr else None,'missing',missing[:20],len(missing))
     data[key]=arr
-out={'updated':datetime.now(timezone(timedelta(hours=9))).isoformat(),'games':data}
+prizes={}
+try:prizes=json.load(open('data.json')).get('prizes',{})
+except Exception:pass
+for key,tiers in TIERS.items():
+    try:
+        got=parse_prizes(get(f'https://www.mk-mode.com/rails/loto/{key}'),tiers)
+        prizes.setdefault(key,{}).update(got);print(key,'prizes',len(got),sorted(got)[-1:] if got else [])
+    except Exception as e:print(key,'prize NG',e)
+    time.sleep(0.4)
+out={'prizes':prizes,'updated':datetime.now(timezone(timedelta(hours=9))).isoformat(),'games':data}
 open('data.json','w').write(json.dumps(out,ensure_ascii=False,separators=(',',':')))
 print('wrote data.json')
