@@ -1,93 +1,348 @@
-<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>くじ統計</title>
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>収支記録</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#14161c;color:#fff;font-family:sans-serif;padding:16px 14px 40px}
-h1{font-size:27px;margin:2px 0}.small{color:#e8b64c;font-weight:bold;font-size:13px}
-button{border:0;border-radius:999px;padding:11px 14px;font-weight:bold;background:#262a35;color:#ddd;font-size:15px}
-button.on{background:#2f6b5c;color:#fff}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.panel{background:#1d2029;border:1px solid #333947;border-radius:20px;padding:16px;margin:12px 0}
-input{width:100%;background:#101218;border:1px solid #333947;color:#fff;border-radius:12px;padding:13px;font-size:15px}
+*{box-sizing:border-box}body{margin:0;background:#191713;color:#fff;font-family:sans-serif;padding:18px 14px 100px}
+.small{color:#c9962e;font-size:13px;font-weight:bold}.head{display:flex;justify-content:space-between;align-items:center}h1{margin:2px 0 14px;font-size:28px}
+button{border:0;border-radius:999px;padding:13px 16px;font-weight:bold;font-size:16px;background:#332f24;color:#ddd}
+.green{background:#2f6b5c;color:#fff}.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.card{background:#211e18;border:1px solid #3a352a;border-radius:20px;padding:16px}.card.main{background:#2f6b5c;border:0}
+.card b{font-size:34px;display:block;margin:6px 0}.card span{color:#ddd;font-size:14px}
+.panel{background:#211e18;border:1px solid #3a352a;border-radius:22px;padding:16px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.type{gap:10px}.type button{width:100%;border-radius:16px;padding:18px}
+.type button.on{background:#171510;color:#fff;outline:1px solid #444}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0}.chips button{background:#111;color:#ccc}.chips button.on{background:#2f6b5c;color:#fff}
+label{display:block;margin:16px 0 7px;font-weight:bold;color:#eee}input,textarea,select{width:100%;background:#111;border:1px solid #3a352a;color:#fff;border-radius:14px;padding:15px;font-size:17px}
+.dategrid{display:grid;grid-template-columns:2fr 1fr;gap:12px}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.quick button{padding:11px 4px}
+.profit{display:flex;justify-content:space-between;background:#332f24;border-radius:16px;padding:18px;margin-top:16px;font-size:20px;font-weight:bold}
+.save{width:100%;background:#2f6b5c;color:#fff;border-radius:16px;padding:18px;margin-top:16px;font-size:18px}
+.rec{background:#211e18;border:1px solid #3a352a;border-radius:16px;padding:14px;margin-top:10px}.rec img{width:100%;border-radius:12px;margin-top:8px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#111;border-top:1px solid #3a352a;display:grid;grid-template-columns:repeat(5,1fr);padding:10px 8px calc(10px + env(safe-area-inset-bottom));gap:8px;z-index:9}.nav button{border-radius:14px;padding:14px 2px}.nav button.on{background:#2f6b5c;color:#fff}.page{display:none}.page.on{display:block}
+a{color:#7fd1b9}.del{float:right;padding:6px 12px}.plus{color:#7fe0a8}.minus{color:#ff9a9a}
 .ball{display:inline-flex;width:38px;height:38px;border-radius:50%;background:#2f6b5c;align-items:center;justify-content:center;font-weight:bold;margin:2px}
-.ball.b{background:#8a6d1f}.row{display:flex;align-items:center;gap:8px;margin:7px 0}.row .n{width:34px;font-weight:bold}
-.bar{flex:1;background:#101218;border-radius:99px;height:18px;overflow:hidden}.bar i{display:block;height:100%;background:#3fae8c}
-.row .c{width:92px;text-align:right;color:#ccc;font-size:14px}
-table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;text-align:center;border-bottom:1px solid #333947}
-.mut{color:#aab}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#14161c;border-radius:14px;padding:12px}.stat b{font-size:22px;display:block}
+.ball.b{background:#8a6d1f}.krow{display:flex;align-items:center;gap:8px;margin:7px 0}.krow .n{width:34px;font-weight:bold}
+.bar{flex:1;background:#111;border-radius:99px;height:18px;overflow:hidden}.bar i{display:block;height:100%;background:#3fae8c}
+.krow .c{width:92px;text-align:right;color:#ccc;font-size:14px}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;text-align:center;border-bottom:1px solid #3a352a}
+.mut{color:#bbb}.stat{background:#191713;border-radius:14px;padding:12px}.stat b{font-size:22px;display:block}
+.bingo{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin:10px 0}
+.bingo div{background:#2f6b5c;border-radius:14px;height:56px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px}
+.bingo .free{background:#c9962e;color:#111;font-size:15px}
 </style></head><body>
-<div class="small">予想なし・統計だけ</div><h1>くじ統計</h1>
-<p class="mut" id="status">データ読み込み中…</p>
-<div class="chips" id="games"></div>
-<div class="panel" id="latest"></div>
-<div class="chips" id="periods"></div>
-<div class="panel"><b>まとめ</b><div class="grid" id="summary" style="margin-top:10px"></div></div>
-<div class="panel"><b id="freqTitle">出現回数</b>
-<div class="chips"><button id="sortNum" class="on" onclick="sortMode='num';render()">数字順</button><button id="sortCnt" onclick="sortMode='cnt';render()">多い順</button></div>
-<div id="freq"></div></div>
-<div class="panel" id="extra"></div>
-<div class="panel"><b>直近の結果</b><div id="recent"></div></div>
-<div class="panel"><b>データ設定</b><p class="mut">data.json の場所（GitHubのraw URL）。空なら同じ場所の data.json を読む。</p>
-<input id="dataUrl" placeholder="https://raw.githubusercontent.com/名前/リポジトリ/main/data.json">
-<button style="margin-top:10px;background:#2f6b5c;color:#fff;width:100%" onclick="saveUrl()">保存して読み直す</button>
-<label style="display:block;margin:14px 0 6px">または data.json ファイルを選ぶ</label>
-<input type="file" accept=".json" onchange="loadFile(this)"></div>
+<div class="small">パチ・スロ収支帳（試作）</div><div class="head"><h1>収支記録</h1><button class="green" onclick="showPage('input')">＋ 入力する</button></div>
+
+<div class="page on" id="page-input">
+<div class="cards"><div class="card main">▣ 合計収支<b id="total">¥0</b><span id="count">0件の記録</span></div>
+<div class="card">▦ 今月<b id="month">¥0</b><span id="mcount">0件</span></div></div>
+<div class="panel" id="form">
+<div class="grid2 type" id="types"></div><div class="chips" id="cats"></div>
+<div class="dategrid"><div><label>▦ 日付</label><input type="date" id="date"></div><div><label># 台番号</label><input id="num" inputmode="numeric" placeholder="123"></div></div>
+<label>⌂ お店 / 場所</label><input id="shop" list="shops" placeholder="例：〇〇ホール 駅前店"><datalist id="shops"></datalist><div class="chips" id="shopChips" style="margin:8px 0 0"></div>
+<label id="machineLabel">台の名前（機種名）</label><input id="machine" list="machines" placeholder="例：海物語"><datalist id="machines"></datalist><div class="chips" id="machineChips" style="margin:8px 0 0"></div>
+
+<label>レート（貯玉 1玉・1枚 = 何円）</label><div class="chips" id="rateChips" style="margin:8px 0"></div>
+<input id="rate" type="number" step="0.1" value="4" oninput="drawRates();calc()">
+
+<div class="grid2">
+<div><label>投資・現金（円）</label><input id="invest" type="number" value="0" oninput="calc()"><div class="quick"><button onclick="add('invest',1000)">+1千</button><button onclick="add('invest',5000)">+5千</button><button onclick="add('invest',10000)">+10千</button></div></div>
+<div><label>投資・貯玉（玉・枚）</label><input id="investB" type="number" value="0" oninput="calc()"><div class="quick"><button onclick="add('investB',500)">+500</button><button onclick="add('investB',1000)">+1千</button><button onclick="add('investB',2500)">+2500</button></div></div>
+<div><label>回収・現金（円）</label><input id="return" type="number" value="0" oninput="calc()"><div class="quick"><button onclick="add('return',1000)">+1千</button><button onclick="add('return',5000)">+5千</button><button onclick="add('return',10000)">+10千</button></div></div>
+<div><label>回収・貯玉（玉・枚）</label><input id="returnB" type="number" value="0" oninput="calc()"><div class="quick"><button onclick="add('returnB',500)">+500</button><button onclick="add('returnB',1000)">+1千</button><button onclick="add('returnB',2500)">+2500</button></div></div>
+</div>
+<div class="profit"><span>↗ 収支</span><span id="profit">¥0</span></div>
+<p id="detail" style="color:#ccc"></p>
+<label>検索したものを貼り付け</label>
+<label style="font-weight:normal">URL（P-WORLD・DMMぱちタウンなど）</label><input id="url" placeholder="https://...">
+<label style="font-weight:normal">検索した文字</label><textarea id="memo" rows="4"></textarea>
+<button style="width:100%;margin-top:10px;background:#c9962e;color:#fff" onclick="firstLine()">貼った文字の1行目を台名に入れる</button>
+<label>画像</label><input type="file" id="img" accept="image/*">
+<button class="save" onclick="save()">この内容で記録する</button>
+</div></div>
+
+<div class="page" id="page-summary">
+<div class="panel"><b>期間合計</b><div class="chips" id="periods"></div>
+<div class="dategrid"><div><label>開始</label><input type="date" id="from" onchange="period='指定';drawPeriods();render()"></div><div><label>終了</label><input type="date" id="to" onchange="period='指定';drawPeriods();render()"></div></div>
+<div class="profit"><span id="plabel">今月</span><span id="psum">¥0</span></div><p id="pcount" style="color:#ccc"></p></div>
+<div class="panel"><b>集計</b><div class="chips" id="groupTabs"></div><div id="groups"></div></div>
+</div>
+
+<div class="page" id="page-balls">
+<div class="panel"><b>店ごとの貯玉・貯メダル</b>
+<label>お店</label><input id="ballShop" list="shops" placeholder="お店を選ぶ／入力">
+<label>レート（1玉・1枚 = 何円）</label><input id="ballRate" type="number" step="0.1" value="4">
+<label>増減する数</label><input id="ballAmt" type="number" value="0">
+<div class="grid2" style="margin-top:10px"><button class="green" onclick="changeBalls(1)">＋ 増やす</button><button onclick="changeBalls(-1)">－ 減らす</button></div>
+<div id="balls" style="margin-top:12px"></div></div>
+<div class="panel"><b>バックアップ</b><p style="color:#ccc">記録と貯玉をまとめて保存できるよ。</p>
+<button class="save" style="margin-top:0" onclick="backupFile()">バックアップをファイルで保存</button>
+<button style="width:100%;margin-top:10px" onclick="backup()">バックアップを作る（コピー）</button>
+<label>ファイルから復元</label><input type="file" id="restoreFile" accept=".json,application/json,text/plain" onchange="restoreFromFile(this)">
+<label>復元するときは、ここに貼り付け</label><textarea id="restoreText" rows="4"></textarea>
+<button style="width:100%;margin-top:10px;background:#c9962e;color:#fff" onclick="restore()">貼った内容で復元する</button></div>
+</div>
+
+<div class="page" id="page-kuji"><h2>🎱 くじ統計</h2>
+<p class="mut" id="kstatus">データ読み込み中…</p>
+<div class="chips" id="kgames"></div>
+<div class="panel" id="klatest"></div>
+<div class="panel"><b>自分の数字チェック</b>
+<label>数字を入れてね（例：3 8 15 22 30 41）</label><input id="myNums" placeholder="スペースで区切る">
+<button class="save" onclick="kCheck()">チェックする</button><div id="kcheck" style="margin-top:10px"></div></div>
+<div class="panel"><b>購入したくじ（抽選待ち）</b>
+<div class="grid2"><div><label>第何回</label><input id="tNo" type="number"></div>
+<div><label>買った金額（円）</label><input id="tBuy" type="number" value="200"></div></div>
+<label>申込タイプ（ナンバーズだけ）</label><select id="tType"><option>ストレート</option><option>ボックス</option><option>セット</option><option>ミニ</option></select>
+<label>数字</label><input id="tNums" placeholder="例：3 8 15 22 30 41">
+<button class="save" onclick="tAdd()">購入したくじを登録する</button>
+<div id="tickets" style="margin-top:12px"></div></div>
+<div class="panel"><b>くじを収支に記録</b>
+<div class="grid2"><div><label>買った金額（円）</label><input id="kBuy" type="number" value="0"></div>
+<div><label>当たった金額（円）</label><input id="kPrize" type="number" value="0"></div></div>
+<button class="save" onclick="kSaveRecord()">この内容で収支に記録する</button>
+<p class="mut">上の自分の数字も一緒にメモされるよ。当たりが後で分かったら、金額を入れてまた記録するか、一覧で確認してね。</p></div>
+<div class="chips" id="kperiods"></div>
+<div class="panel"><b>まとめ</b><div class="grid2" id="ksummary" style="margin-top:10px"></div></div>
+<div class="panel"><b id="kfreqTitle">出現回数</b>
+<div class="chips"><button id="ksortNum" onclick="kSort='num';kRender()">数字順</button><button id="ksortCnt" onclick="kSort='cnt';kRender()">多い順</button></div>
+<div id="kfreq"></div></div>
+<div class="panel" id="kextra"></div>
+<div class="panel"><b>直近の結果</b><div id="krecent"></div></div>
+<button style="width:100%" onclick="kLoad()">データを読み直す</button></div>
+<div class="page" id="page-list"><h2>記録一覧</h2><div id="list"></div></div>
+<div class="nav"><button id="nav-input" class="on" onclick="showPage('input')">✏️ 入力</button><button id="nav-summary" onclick="showPage('summary')">📊 集計</button><button id="nav-balls" onclick="showPage('balls')">🟢 貯玉</button><button id="nav-kuji" onclick="showPage('kuji')">🎱 くじ</button><button id="nav-list" onclick="showPage('list')">📋 一覧</button></div>
+
 <script>
-const G={numbers3:['ナンバーズ3',0,9],numbers4:['ナンバーズ4',0,9],loto6:['ロト6',1,43],loto7:['ロト7',1,37],miniloto:['ミニロト',1,31],bingo5:['ビンゴ5',1,40]};
-let DATA=null,game='loto6',period=0,sortMode='num';
-const $=id=>document.getElementById(id);
-function draws(){return DATA.games[game]||[]}
-function sel(){let a=draws();return period?a.slice(-period):a}
-function balls(d){return d.nums.map(n=>`<span class="ball">${game.startsWith('numbers')?n:String(n).padStart(2,'0')}</span>`).join('')+(d.bonus.length?'<span class="mut">＋</span>'+d.bonus.map(n=>`<span class="ball b">${String(n).padStart(2,'0')}</span>`).join(''):'')}
-function render(){
- $('games').innerHTML=Object.entries(G).map(([k,v])=>`<button class="${k==game?'on':''}" onclick="game='${k}';render()">${v[0]}</button>`).join('');
- $('periods').innerHTML=[[0,'全期間'],[10,'直近10回'],[30,'直近30回'],[50,'直近50回'],[100,'直近100回'],[300,'直近300回']].map(([v,t])=>`<button class="${v==period?'on':''}" onclick="period=${v};render()">${t}</button>`).join('');
- $('sortNum').className=sortMode=='num'?'on':'';$('sortCnt').className=sortMode=='cnt'?'on':'';
- if(!DATA)return;
+let type='パチンコ',cat='ミドル',imgData='',period='今月',groupBy='type';
+const catMap={'パチンコ':['甘デジ','ライトミドル','ミドル','MAX','その他'],'スロット':['Aタイプ','AT','ART','スマスロ','その他'],'競輪':['競輪場','ネット','その他'],'競馬':['中央','地方','ネット','その他'],'宝くじ':['ナンバーズ3','ナンバーズ4','ロト6','ロト7','ミニロト','ビンゴ5']};
+const $=id=>document.getElementById(id),num=id=>+$(id).value||0;
+$('date').value=new Date().toISOString().slice(0,10);
+function showPage(p){['input','summary','balls','kuji','list'].forEach(x=>{$('page-'+x).className='page'+(x==p?' on':'');$('nav-'+x).className=x==p?'on':''});window.scrollTo(0,0)}
+function setType(t){type=t;$('types').innerHTML=Object.keys(catMap).map(x=>`<button class="${x==t?'on':''}" onclick="setType('${x}')">${x}</button>`).join('');cat=catMap[t][t=='パチンコ'?2:0];$('machineLabel').textContent=(t=='パチンコ'||t=='スロット')?'台の名前（機種名）':'名前（レース名など）';drawCats()}
+function drawCats(){$('cats').innerHTML=catMap[type].map(c=>`<button class="${c==cat?'on':''}" onclick="cat='${c}';drawCats()">${c}</button>`).join('')}
+function drawRates(){let r=num('rate');$('rateChips').innerHTML=[4,1,0.5,20,5,2].map(x=>`<button class="${x==r?'on':''}" onclick="document.getElementById('rate').value=${x};drawRates();calc()">${x}円</button>`).join('')}
+function add(id,v){$(id).value=num(id)+v;calc()}
+function totals(){let r=num('rate');return{invCash:num('invest'),retCash:num('return'),invB:num('investB'),retB:num('returnB'),rate:r,invest:num('invest')+Math.round(num('investB')*r),ret:num('return')+Math.round(num('returnB')*r)}}
+function calc(){let t=totals(),p=t.ret-t.invest;$('profit').textContent='¥'+p.toLocaleString();$('profit').className=p>=0?'plus':'minus';
+$('detail').textContent=`投資 合計¥${t.invest.toLocaleString()}（現金¥${t.invCash.toLocaleString()}＋貯玉${t.invB.toLocaleString()}） / 回収 合計¥${t.ret.toLocaleString()}（現金¥${t.retCash.toLocaleString()}＋貯玉${t.retB.toLocaleString()}）`}
+function firstLine(){let s=$('memo').value.trim().split('\n')[0];if(s)$('machine').value=s}
+$('img').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>imgData=r.result;r.readAsDataURL(f)};
+function load(){return JSON.parse(localStorage.getItem('gamble2')||'[]')}
+function loadBalls(){return JSON.parse(localStorage.getItem('gamble2_balls')||'{}')}
+function ballKey(shop,rate){return shop+'|'+rate}
+function save(){let t=totals();
+if((t.invB||t.retB)&&!$('shop').value.trim()){alert('貯玉を使うときはお店を入れてね');return}
+let a=load();a.unshift({date:$('date').value,type,cat,num:$('num').value,shop:$('shop').value,machine:$('machine').value,rate:(t.invB||t.retB)?t.rate:null,investCash:t.invCash,retCash:t.retCash,investBalls:t.invB,retBalls:t.retB,invest:t.invest,ret:t.ret,url:$('url').value,memo:$('memo').value,img:imgData});
+localStorage.setItem('gamble2',JSON.stringify(a));
+if(t.invB||t.retB){let b=loadBalls(),k=ballKey($('shop').value.trim(),t.rate);b[k]=(b[k]||0)-t.invB+t.retB;localStorage.setItem('gamble2_balls',JSON.stringify(b))}
+imgData='';$('img').value='';['invest','return','investB','returnB'].forEach(id=>$(id).value=0);$('url').value='';$('memo').value='';calc();render();alert('記録したよ！')}
+function del(i){let a=load(),x=a[i];if(x&&(x.investBalls||x.retBalls)){let b=loadBalls(),k=ballKey((x.shop||'').trim(),x.rate);b[k]=(b[k]||0)+(x.investBalls||0)-(x.retBalls||0);localStorage.setItem('gamble2_balls',JSON.stringify(b))}a.splice(i,1);localStorage.setItem('gamble2',JSON.stringify(a));render()}
+function changeBalls(sign){let shop=$('ballShop').value.trim(),amt=Math.abs(num('ballAmt'));if(!shop||!amt){alert('お店と数を入れてね');return}let b=loadBalls(),k=ballKey(shop,num('ballRate'));b[k]=(b[k]||0)+sign*amt;localStorage.setItem('gamble2_balls',JSON.stringify(b));$('ballAmt').value=0;render();alert(shop+'（'+$('ballRate').value+'円）：'+b[k].toLocaleString())}
+function backup(){let data=JSON.stringify({records:load(),balls:loadBalls(),tickets:loadTickets()});$('restoreText').value=data;if(navigator.clipboard)navigator.clipboard.writeText(data);alert('コピーしたよ！メモ帳などに貼って保存してね')}
+async function backupFile(){let data=JSON.stringify({records:load(),balls:loadBalls(),tickets:loadTickets()});let name='収支バックアップ-'+new Date().toISOString().slice(0,10)+'.json';let file=new File([data],name,{type:'application/json'});
+try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e.name=='AbortError')return}
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);alert('保存したよ！ダウンロードフォルダを見てね')}
+function restoreFromFile(input){let f=input.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{$('restoreText').value=r.result;restore()};r.readAsText(f);input.value=''}
+function restore(){try{let d=JSON.parse($('restoreText').value);if(!confirm('今の記録を、貼った内容に入れ替えるよ？'))return;localStorage.setItem('gamble2',JSON.stringify(d.records||[]));localStorage.setItem('gamble2_balls',JSON.stringify(d.balls||{}));if(d.tickets)localStorage.setItem('kujiTickets',JSON.stringify(d.tickets));render();tRender();alert('復元したよ！')}catch(e){alert('貼った内容が読めなかった…')}}
+function drawPeriods(){$('periods').innerHTML=['今日','今週','今月','今年','全期間','指定'].map(x=>`<button class="${x==period?'on':''}" onclick="period='${x}';drawPeriods();render()">${x}</button>`).join('')}
+function inPeriod(x){let d=new Date(x.date+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);if(period=='全期間')return true;if(period=='今日')return d.getTime()==n.getTime();if(period=='今月')return d.getFullYear()==n.getFullYear()&&d.getMonth()==n.getMonth();if(period=='今年')return d.getFullYear()==n.getFullYear();if(period=='今週'){let s=new Date(n);s.setDate(n.getDate()-((n.getDay()+6)%7));let e=new Date(s);e.setDate(s.getDate()+7);return d>=s&&d<e}let f=$('from').value,t=$('to').value;return(!f||x.date>=f)&&(!t||x.date<=t)}
+function drawGroups(a){let tabs=[['type','種類ごと'],['shop','店ごと'],['machine','台ごと'],['rateLabel','レートごと']];
+$('groupTabs').innerHTML=tabs.map(t=>`<button class="${groupBy==t[0]?'on':''}" onclick="groupBy='${t[0]}';render()">${t[1]}</button>`).join('');
+let m={};a.forEach(x=>{let k=groupBy=='rateLabel'?((x.investBalls||x.retBalls)?x.rate+'円レート'+((x.investCash||x.retCash)?'＋現金':''):'現金のみ'):(x[groupBy]||'(なし)');m[k]=m[k]||{sum:0,n:0,win:0};m[k].sum+=x.ret-x.invest;m[k].n++;if(x.ret>x.invest)m[k].win++});
+$('groups').innerHTML=Object.entries(m).sort((x,y)=>y[1].sum-x[1].sum).map(([k,v])=>`<div class="profit" style="margin-top:8px;padding:14px"><span>${k}<br><small style="color:#ccc">${v.n}件 / 勝ち${v.win}件</small></span><span class="${v.sum>=0?'plus':'minus'}">¥${v.sum.toLocaleString()}</span></div>`).join('')||'<p>まだ記録なし</p>';
+let b=loadBalls();$('balls').innerHTML=Object.entries(b).sort((x,y)=>y[1]-x[1]).map(([k,v])=>{let[a2,r2]=k.split('|');return `<div class="profit" style="margin-top:8px;padding:14px" onclick="document.getElementById('ballShop').value=this.dataset.s;if(this.dataset.r)document.getElementById('ballRate').value=this.dataset.r" data-s="${a2}" data-r="${r2||''}"><span>${a2}${r2?'<br><small style="color:#ccc">'+r2+'円レート</small>':''}</span><span>${v.toLocaleString()} 玉・枚</span></div>`}).join('')||'<p style="color:#ccc">まだ貯玉の記録なし</p>'}
+function render(){let a=load(),now=new Date(),ym=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+let tot=a.reduce((s,x)=>s+x.ret-x.invest,0),m=a.filter(x=>x.date.startsWith(ym));
+$('total').textContent='¥'+tot.toLocaleString();$('count').textContent=a.length+'件の記録';
+$('month').textContent='¥'+m.reduce((s,x)=>s+x.ret-x.invest,0).toLocaleString();$('mcount').textContent=m.length+'件';
+let pa=a.filter(inPeriod),psum=pa.reduce((s,x)=>s+x.ret-x.invest,0);$('plabel').textContent=period;$('psum').textContent='¥'+psum.toLocaleString();$('psum').className=psum>=0?'plus':'minus';$('pcount').textContent=pa.length+'件 / 勝ち '+pa.filter(x=>x.ret>x.invest).length+'件';
+let uniq=k=>[...new Set(a.map(x=>x[k]).filter(Boolean))];
+$('shops').innerHTML=uniq('shop').map(v=>`<option value="${v}">`).join('');$('machines').innerHTML=uniq('machine').map(v=>`<option value="${v}">`).join('');
+$('shopChips').innerHTML=uniq('shop').slice(0,8).map(v=>`<button onclick="document.getElementById('shop').value=this.textContent">${v}</button>`).join('');
+$('machineChips').innerHTML=uniq('machine').slice(0,8).map(v=>`<button onclick="document.getElementById('machine').value=this.textContent">${v}</button>`).join('');
+drawGroups(a);
+$('list').innerHTML=a.map((x,i)=>{let p=x.ret-x.invest;return `<div class="rec"><button class="del" onclick="del(${i})">削除</button><b>${x.date} ${x.type}・${x.cat}</b><br>${x.shop||''} ${x.machine||''} ${x.num?'#'+x.num:''}<br>投資 ¥${x.invest.toLocaleString()}（現金¥${(x.investCash??x.invest).toLocaleString()}＋貯玉${(x.investBalls||0).toLocaleString()}） → 回収 ¥${x.ret.toLocaleString()}（現金¥${(x.retCash??x.ret).toLocaleString()}＋貯玉${(x.retBalls||0).toLocaleString()}）${x.rate?' '+x.rate+'円レート':''} <b class="${p>=0?'plus':'minus'}">${p>=0?'+':''}¥${p.toLocaleString()}</b>${x.url?`<br><a href="${x.url}" target="_blank">URLを開く</a>`:''}${x.memo?`<br>${x.memo.replace(/\n/g,'<br>')}`:''}${x.img?`<img src="${x.img}">`:''}</div>`}).join('')||'<p>まだ記録なし</p>'}
+
+const KG={numbers3:['ナンバーズ3',0,9],numbers4:['ナンバーズ4',0,9],loto6:['ロト6',1,43],loto7:['ロト7',1,37],miniloto:['ミニロト',1,31],bingo5:['ビンゴ5',1,40]};
+let KDATA=null,kGame='loto6',kPeriod=0,kSort='num';
+function draws(){return KDATA.games[kGame]||[]}
+function sel(){let a=draws();return kPeriod?a.slice(-kPeriod):a}
+function balls(d){return d.nums.map(n=>`<span class="ball">${kGame.startsWith('numbers')?n:String(n).padStart(2,'0')}</span>`).join('')+(d.bonus.length?'<span class="mut">＋</span>'+d.bonus.map(n=>`<span class="ball b">${String(n).padStart(2,'0')}</span>`).join(''):'')}
+function kRender(){
+ $('kgames').innerHTML=Object.entries(KG).map(([k,v])=>`<button class="${k==kGame?'on':''}" onclick="kGame='${k}';kRender()">${v[0]}</button>`).join('');
+ $('kperiods').innerHTML=[[0,'全期間'],[10,'直近10回'],[30,'直近30回'],[50,'直近50回'],[100,'直近100回'],[300,'直近300回']].map(([v,t])=>`<button class="${v==kPeriod?'on':''}" onclick="kPeriod=${v};kRender()">${t}</button>`).join('');
+ $('ksortNum').className=kSort=='num'?'on':'';$('ksortCnt').className=kSort=='cnt'?'on':'';
+ if(!KDATA)return;
  let all=draws(),a=sel(),last=all[all.length-1];
- $('status').textContent=`${G[game][0]}：第1回〜第${last.no}回（${all.length}回分） / 更新 ${DATA.updated.slice(0,16).replace('T',' ')}`;
- $('latest').innerHTML=`<b>最新 第${last.no}回 ${last.date}</b><div style="margin-top:8px">${balls(last)}</div>`;
+ $('kstatus').textContent=`${KG[kGame][0]}：第1回〜第${last.no}回（${all.length}回分） / 更新 ${KDATA.updated.slice(0,16).replace('T',' ')}`;
+ $('klatest').innerHTML=`<b>最新 第${last.no}回 ${last.date}</b>`+(kGame=='bingo5'?bingoGrid(last):`<div style="margin-top:8px">${balls(last)}</div>`);
  // summary
  let odd=a.reduce((s,d)=>s+d.nums.filter(n=>n%2).length,0),tot=a.reduce((s,d)=>s+d.nums.length,0);
  let sumAvg=a.reduce((s,d)=>s+d.nums.reduce((x,y)=>x+y,0),0)/a.length;
- let carry=0,cn=0;for(let i=1;i<all.length;i++){if(period&&i<all.length-period)continue;carry+=all[i].nums.filter(n=>all[i-1].nums.includes(n)).length;cn++}
+ let carry=0,cn=0;for(let i=1;i<all.length;i++){if(kPeriod&&i<all.length-kPeriod)continue;carry+=all[i].nums.filter(n=>all[i-1].nums.includes(n)).length;cn++}
  let stats=[['対象',a.length+'回'],['奇数の割合',Math.round(odd/tot*100)+'%'],['合計の平均',sumAvg.toFixed(1)],['前回からの引っ張り','平均 '+(carry/cn).toFixed(2)+'個']];
- if(game.startsWith('numbers')){
+ if(kGame.startsWith('numbers')){
    let types={};a.forEach(d=>{let u=new Set(d.nums).size;let t=u==1?'全部同じ':u==d.nums.length?'シングル':(d.nums.length==4&&u==2?'ダブルダブル':'ダブル');types[t]=(types[t]||0)+1});
    Object.entries(types).forEach(([k,v])=>stats.push([k,Math.round(v/a.length*100)+'%']));
  }else{
    let cons=a.filter(d=>d.nums.some((n,i)=>i&&n==d.nums[i-1]+1)).length;
    stats.push(['連続数字あり',Math.round(cons/a.length*100)+'%']);
  }
- $('summary').innerHTML=stats.map(([k,v])=>`<div class="stat"><span class="mut">${k}</span><b>${v}</b></div>`).join('');
+ $('ksummary').innerHTML=stats.map(([k,v])=>`<div class="stat"><span class="mut">${k}</span><b>${v}</b></div>`).join('');
  // frequency
- let[min,max]=[G[game][1],G[game][2]],cnt={},bonusCnt={},lastSeen={};
+ let[min,max]=[KG[kGame][1],KG[kGame][2]],cnt={},bonusCnt={},lastSeen={};
  for(let n=min;n<=max;n++){cnt[n]=0;bonusCnt[n]=0;lastSeen[n]=null}
  a.forEach(d=>{d.nums.forEach(n=>cnt[n]++);d.bonus.forEach(n=>bonusCnt[n]++)});
  all.forEach((d,i)=>d.nums.forEach(n=>lastSeen[n]=all.length-1-i));
  let nums=[];for(let n=min;n<=max;n++)nums.push(n);
- if(sortMode=='cnt')nums.sort((x,y)=>cnt[y]-cnt[x]);
+ if(kSort=='cnt')nums.sort((x,y)=>cnt[y]-cnt[x]);
  let mx=Math.max(...Object.values(cnt),1);
- $('freqTitle').textContent='出現回数（'+(period?'直近'+period+'回':'全期間')+'）';
- $('freq').innerHTML=nums.map(n=>`<div class="row"><span class="n">${game.startsWith('numbers')?n:String(n).padStart(2,'0')}</span><div class="bar"><i style="width:${cnt[n]/mx*100}%"></i></div><span class="c">${cnt[n]}回${bonusCnt[n]?' B'+bonusCnt[n]:''}<br>${lastSeen[n]==0?'最新で出た':lastSeen[n]+'回前'}</span></div>`).join('');
+ $('kfreqTitle').textContent='出現回数（'+(kPeriod?'直近'+kPeriod+'回':'全期間')+'）';
+ $('kfreq').innerHTML=nums.map(n=>`<div class="krow"><span class="n">${kGame.startsWith('numbers')?n:String(n).padStart(2,'0')}</span><div class="bar"><i style="width:${cnt[n]/mx*100}%"></i></div><span class="c">${cnt[n]}回${bonusCnt[n]?' B'+bonusCnt[n]:''}<br>${lastSeen[n]==0?'最新で出た':lastSeen[n]+'回前'}</span></div>`).join('');
  // extra
- if(game.startsWith('numbers')){
+ if(kGame.startsWith('numbers')){
    let digits=all[0].nums.length,heads=['千の位','百の位','十の位','一の位'].slice(-digits);
    let dc=Array.from({length:digits},()=>Array(10).fill(0));
    a.forEach(d=>d.nums.forEach((n,i)=>dc[i][n]++));
-   $('extra').innerHTML='<b>桁ごとの出現回数</b><table><tr><th>数字</th>'+heads.map(h=>`<th>${h}</th>`).join('')+'</tr>'+
+   $('kextra').innerHTML='<b>桁ごとの出現回数</b><table><tr><th>数字</th>'+heads.map(h=>`<th>${h}</th>`).join('')+'</tr>'+
     Array.from({length:10},(_,n)=>`<tr><td><b>${n}</b></td>`+dc.map(c=>`<td>${c[n]}</td>`).join('')+'</tr>').join('')+'</table>';
  }else{
    let pairs={};a.forEach(d=>{for(let i=0;i<d.nums.length;i++)for(let j=i+1;j<d.nums.length;j++){let k=d.nums[i]+'-'+d.nums[j];pairs[k]=(pairs[k]||0)+1}});
    let top=Object.entries(pairs).sort((x,y)=>y[1]-x[1]).slice(0,15);
-   $('extra').innerHTML='<b>よく一緒に出るペア TOP15</b>'+top.map(([k,v])=>`<div class="row"><span style="flex:1">${k.split('-').map(n=>String(n).padStart(2,'0')).join(' ・ ')}</span><b>${v}回</b></div>`).join('');
+   $('kextra').innerHTML='<b>よく一緒に出るペア TOP15</b>'+top.map(([k,v])=>`<div class="krow"><span style="flex:1">${k.split('-').map(n=>String(n).padStart(2,'0')).join(' ・ ')}</span><b>${v}回</b></div>`).join('');
  }
- $('recent').innerHTML=all.slice(-20).reverse().map(d=>`<div style="margin:10px 0"><span class="mut">第${d.no}回 ${d.date}</span><br>${balls(d)}</div>`).join('');
+ $('krecent').innerHTML=all.slice(-20).reverse().map(d=>`<div style="margin:10px 0"><span class="mut">第${d.no}回 ${d.date}</span>`+(kGame=='bingo5'?bingoGrid(d,true):`<br>${balls(d)}`)+'</div>').join('');
+ tRender();
 }
-async function load(){
- let url=localStorage.getItem('kujiDataUrl')||'https://raw.githubusercontent.com/atamatuntun/KujiStats/main/data.json';$('dataUrl').value=localStorage.getItem('kujiDataUrl')||'';
- try{let r=await fetch(url+'?t='+Date.now());DATA=await r.json();localStorage.setItem('kujiCache',JSON.stringify(DATA));}
- catch(e){let c=localStorage.getItem('kujiCache');if(c)DATA=JSON.parse(c);else{$('status').textContent='データがまだないよ。下の設定で data.json を選んでね';render();return}}
- render();
+async function kLoad(){
+ let url='https://raw.githubusercontent.com/atamatuntun/KujiStats/main/data.json';
+ try{let r=await fetch(url+'?t='+Date.now());KDATA=await r.json();localStorage.setItem('kujiCache',JSON.stringify(KDATA));}
+ catch(e){let c=localStorage.getItem('kujiCache');if(c)KDATA=JSON.parse(c);else{$('kstatus').textContent='データが取れなかった…ネットを確認して「データを読み直す」を押してね';kRender();return}}
+ kRender();
 }
-function saveUrl(){localStorage.setItem('kujiDataUrl',$('dataUrl').value.trim());load()}
-function loadFile(i){let f=i.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{DATA=JSON.parse(r.result);localStorage.setItem('kujiCache',JSON.stringify(DATA));render()};r.readAsText(f)}
-render();load();
+kRender();kLoad();
+
+function bingoGrid(d,small){let c=d.nums;let cells=[c[0],c[1],c[2],c[3],'FREE',c[4],c[5],c[6],c[7]];
+return `<div class="bingo" ${small?'style="grid-template-columns:repeat(3,48px)"':''}>`+cells.map(x=>x=='FREE'?'<div class="free">FREE</div>':`<div ${small?'style="height:42px;font-size:16px"':''}>${String(x).padStart(2,'0')}</div>`).join('')+'</div>'}
+function parseMy(){let t=$('myNums').value.trim();if(!t)return null;
+if(kGame.startsWith('numbers')&&/^\d+$/.test(t))return t.split('').map(Number);
+return t.split(/[^0-9]+/).filter(Boolean).map(Number)}
+function kCheck(){if(!KDATA)return;let my=parseMy(),all=KDATA.games[kGame];
+let need=all[0].nums.length;
+if(!my||my.length!=need){$('kcheck').innerHTML=`<p class="mut">${need}個の数字を入れてね</p>`;return}
+let[min,max]=[KG[kGame][1],KG[kGame][2]];
+if(my.some(n=>n<min||n>max)){$('kcheck').innerHTML=`<p class="mut">数字は${min}〜${max}の範囲だよ</p>`;return}
+if(!kGame.startsWith('numbers')&&new Set(my).size!=my.length){$('kcheck').innerHTML='<p class="mut">同じ数字が重なってるよ</p>';return}
+let sorted=[...my].sort((a,b)=>a-b);
+let exact=all.filter(d=>JSON.stringify(kGame.startsWith('numbers')?d.nums:[...d.nums].sort((a,b)=>a-b))==JSON.stringify(kGame.startsWith('numbers')?my:sorted));
+let html=`<p><b>${my.map(n=>kGame.startsWith('numbers')?n:String(n).padStart(2,'0')).join(' ')}</b></p>`;
+if(kGame=='bingo5')html+=bingoGrid({nums:sorted});
+let lastD=all[all.length-1];
+html+=`<div class="stat" style="margin:10px 0"><span class="mut">最新 第${lastD.no}回（${lastD.date}）と照合</span>`;
+if(kGame.startsWith('numbers')){
+ let pos=my.map((n,i)=>n==lastD.nums[i]);
+ html+=`<b>${pos.filter(Boolean).length}桁一致</b><p style="margin:6px 0">最新 ${lastD.nums.join(' ')}<br>自分 ${my.map((n,i)=>pos[i]?`<span style="color:#7fe0a8;font-weight:bold">${n}</span>`:n).join(' ')}</p>`;
+ let boxHit=[...my].sort().join()==[...lastD.nums].sort().join();
+ html+=`<p style="margin:4px 0">${boxHit?'🎉 ボックス一致！':'ボックスは不一致'}</p>`;
+}else{
+ let hit=my.filter(n=>lastD.nums.includes(n)),bhit=my.filter(n=>lastD.bonus.includes(n));
+ html+=`<b>${hit.length}個一致</b><p style="margin:6px 0">当たってた数字：${hit.length?hit.map(n=>String(n).padStart(2,'0')).join(' '):'なし'}${bhit.length?'<br>ボーナス一致：'+bhit.map(n=>String(n).padStart(2,'0')).join(' '):''}</p>`;
+ if(kGame=='bingo5'){
+  let cells=[...sorted.slice(0,4),'FREE',...sorted.slice(4)];
+  let ok=cells.map(x=>x=='FREE'||lastD.nums.includes(x));
+  let lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let done=lines.filter(L=>L.every(i=>ok[i])).length;
+  let reach=lines.filter(L=>L.filter(i=>ok[i]).length==2).length;
+  html+=`<p style="margin:4px 0">そろったライン：<b>${done}本</b> / リーチ：${reach}本</p>`;
+ }
+}
+html+='</div>';
+html+=`<p>この組み合わせがそのまま出た回数：<b>${exact.length}回</b>${exact.length?'（第'+exact.map(d=>d.no).join('・第')+'回）':''}</p>`;
+if(kGame.startsWith('numbers')){
+ let box=all.filter(d=>JSON.stringify([...d.nums].sort())==JSON.stringify([...my].sort()));
+ html+=`<p>ボックス（並び違いも含む）：<b>${box.length}回</b></p>`;
+}else{
+ let match={};all.forEach(d=>{let m=d.nums.filter(n=>my.includes(n)).length;match[m]=(match[m]||0)+1});
+ html+='<p>当たっていた個数ごとの回数：<br>'+Object.entries(match).sort((a,b)=>b[0]-a[0]).map(([k,v])=>`${k}個一致 ${v}回`).join(' / ')+'</p>';
+}
+let sum=my.reduce((a,b)=>a+b,0),avg=all.reduce((s,d)=>s+d.nums.reduce((a,b)=>a+b,0),0)/all.length;
+html+=`<p>合計 ${sum}（全期間の平均 ${avg.toFixed(1)}） / 奇数 ${my.filter(n=>n%2).length}個・偶数 ${my.filter(n=>!(n%2)).length}個</p>`;
+html+=my.map(n=>{let c=all.filter(d=>d.nums.includes(n)).length;let last=all.length-1-[...all].reverse().findIndex(d=>d.nums.includes(n));
+return `<div class="krow"><span class="n">${kGame.startsWith('numbers')?n:String(n).padStart(2,'0')}</span><span style="flex:1">全期間 ${c}回</span><span class="mut">${all.length-1-last==0?'最新で出た':(all.length-1-last)+'回前'}</span></div>`}).join('');
+$('kcheck').innerHTML=html}
+function kSaveRecord(){let buy=num('kBuy'),prize=num('kPrize');
+if(!buy&&!prize){alert('買った金額か当たった金額を入れてね');return}
+let my=parseMy();let a=load();
+a.unshift({date:new Date().toISOString().slice(0,10),type:'宝くじ',cat:KG[kGame][0],num:'',shop:'',machine:my?my.join(' '):'',rate:null,investCash:buy,retCash:prize,investBalls:0,retBalls:0,invest:buy,ret:prize,url:'',memo:'',img:''});
+localStorage.setItem('gamble2',JSON.stringify(a));$('kBuy').value=0;$('kPrize').value=0;render();alert('収支に記録したよ！')}
+
+function loadTickets(){return JSON.parse(localStorage.getItem('kujiTickets')||'[]')}
+function saveTickets(a){localStorage.setItem('kujiTickets',JSON.stringify(a))}
+function tAdd(){if(!KDATA)return;let no=num('tNo'),buy=num('tBuy');
+let t=$('tNums').value.trim();let nums=(kGame.startsWith('numbers')&&/^\d+$/.test(t))?t.split('').map(Number):t.split(/[^0-9]+/).filter(Boolean).map(Number);
+let need=KDATA.games[kGame][0].nums.length;
+if(!no||nums.length!=need){alert('回号と、数字'+need+'個を入れてね');return}
+let a=loadTickets();a.unshift({id:Date.now(),game:kGame,no,nums,buy,type:$('tType').value,done:false});
+saveTickets(a);$('tNums').value='';tRender();alert('登録したよ！抽選後に自動で照合するね')}
+function gradeOf(game,my,d){
+ if(game.startsWith('numbers')){
+  if(my.join()==d.nums.join())return '🎉 ストレート一致！';
+  if([...my].sort().join()==[...d.nums].sort().join())return '🎉 ボックス一致！';
+  if(game=='numbers3'&&my.slice(1).join()==d.nums.slice(1).join())return 'ミニ（下2桁）一致';
+  return my.filter((n,i)=>n==d.nums[i]).length+'桁一致';
+ }
+ let hit=my.filter(n=>d.nums.includes(n)).length,bhit=my.filter(n=>d.bonus.includes(n)).length;
+ let g='';
+ if(game=='loto6')g=hit==6?'🎉 1等':hit==5&&bhit?'🎉 2等':hit==5?'🎉 3等':hit==4?'4等':hit==3?'5等':'はずれ';
+ if(game=='loto7')g=hit==7?'🎉 1等':hit==6&&bhit?'🎉 2等':hit==6?'🎉 3等':hit==5?'4等':hit==4?'5等':hit==3&&bhit?'6等':'はずれ';
+ if(game=='miniloto')g=hit==5?'🎉 1等':hit==4&&bhit?'🎉 2等':hit==4?'🎉 3等':hit==3?'4等':'はずれ';
+ if(game=='bingo5'){let sorted=[...my].sort((a,b)=>a-b);let cells=[...sorted.slice(0,4),'FREE',...sorted.slice(4)];
+  let ok=cells.map(x=>x=='FREE'||d.nums.includes(x));
+  let lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let done=lines.filter(L=>L.every(i=>ok[i])).length;
+  return done+'ライン'+(done?' 🎉 当たり！':'（はずれ）')+' / '+hit+'個一致'}
+ return hit+'個一致'+(bhit?'＋ボーナス':'')+' → '+g;
+}
+function tRender(){let el=$('tickets');if(!el)return;let a=loadTickets();
+if(KDATA&&!$('tNo').value){let all=KDATA.games[kGame];$('tNo').value=all[all.length-1].no+1}
+el.innerHTML=a.map(t=>{
+ let d=KDATA?KDATA.games[t.game].find(x=>x.no==t.no):null;
+ let status=t.done?'<span class="mut">収支に反映済み</span>':d?`<b>${gradeOf(t.game,t.nums,d)}</b><br><span class="mut">結果 ${d.nums.map(n=>t.game.startsWith('numbers')?n:String(n).padStart(2,'0')).join(' ')}${d.bonus.length?' ＋ '+d.bonus.join(' '):''}</span>`:'<span class="mut">抽選待ち（データ更新後に自動照合）</span>';
+ return `<div class="rec"><button class="del" onclick="tDel(${t.id})">削除</button>
+ <b>${KG[t.game][0]} 第${t.no}回</b>${t.type&&t.game.startsWith('numbers')?' '+t.type:''} ${t.nums.map(n=>t.game.startsWith('numbers')?n:String(n).padStart(2,'0')).join(' ')}<br>
+ 買った金額 ¥${t.buy.toLocaleString()}<br>${status}
+ ${d?`<div class="grid2" style="margin-top:8px"><input id="prize-${t.id}" type="number" placeholder="当たった金額（円）" value="${t.prize!=null?t.prize:(autoPrize(t,d)??'')}" placeholder="当たった金額（円）">
+ <button class="green" onclick="tReflect(${t.id})">${t.done?'金額を直して反映し直す':'収支に反映する'}</button></div>`:''}</div>`}).join('')||'<p class="mut">まだ登録なし</p>'}
+function tDel(id){saveTickets(loadTickets().filter(t=>t.id!=id));tRender()}
+function tReflect(id){let a=loadTickets(),t=a.find(x=>x.id==id);if(!t)return;
+let prize=num('prize-'+id);
+if(!confirm('買った金額 ¥'+t.buy.toLocaleString()+' / 当たった金額 ¥'+prize.toLocaleString()+' で収支に反映するよ？'))return;
+let rec=load().filter(x=>x.id!=t.recId);t.recId=Date.now();t.prize=prize;
+rec.unshift({id:t.recId,date:new Date().toISOString().slice(0,10),type:'宝くじ',cat:KG[t.game][0],num:t.no,shop:'',machine:t.nums.join(' '),rate:null,investCash:t.buy,retCash:prize,investBalls:0,retBalls:0,invest:t.buy,ret:prize,url:'',memo:'第'+t.no+'回',img:''});
+localStorage.setItem('gamble2',JSON.stringify(rec));t.done=true;saveTickets(a);render();tRender();alert('収支に反映したよ！')}
+
+function prizeKey(t,d){
+ if(t.game.startsWith('numbers')){
+  let straight=t.nums.join()==d.nums.join();
+  let box=[...t.nums].sort().join()==[...d.nums].sort().join();
+  if(t.type=='ストレート')return straight?'ストレート':null;
+  if(t.type=='ボックス')return box?'ボックス':null;
+  if(t.type=='セット')return straight?'セット（ストレート）':box?'セット（ボックス）':null;
+  if(t.type=='ミニ')return t.game=='numbers3'&&t.nums.slice(1).join()==d.nums.slice(1).join()?'ミニ':null;
+  return straight?'ストレート':box?'ボックス':null;
+ }
+ let hit=t.nums.filter(n=>d.nums.includes(n)).length,bhit=t.nums.filter(n=>d.bonus.includes(n)).length;
+ if(t.game=='loto6')return hit==6?'1等':hit==5&&bhit?'2等':hit==5?'3等':hit==4?'4等':hit==3?'5等':null;
+ if(t.game=='loto7')return hit==7?'1等':hit==6&&bhit?'2等':hit==6?'3等':hit==5?'4等':hit==4?'5等':hit==3&&bhit?'6等':null;
+ if(t.game=='miniloto')return hit==5?'1等':hit==4&&bhit?'2等':hit==4?'3等':hit==3?'4等':null;
+ if(t.game=='bingo5'){let sorted=[...t.nums].sort((a,b)=>a-b);let cells=[...sorted.slice(0,4),'FREE',...sorted.slice(4)];
+  let ok=cells.map(x=>x=='FREE'||d.nums.includes(x));
+  let lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let done=lines.filter(L=>L.every(i=>ok[i])).length;
+  return done>=1?Math.max(1,8-done)+'等':null}
+ return null;
+}
+function autoPrize(t,d){let k=prizeKey(t,d);if(!k)return 0;
+ let tiers=KDATA.prizes&&KDATA.prizes[t.game]&&KDATA.prizes[t.game][t.no];
+ if(!tiers||!tiers[k])return null;
+ return tiers[k]*Math.max(1,Math.round(t.buy/200))}
+
+setType('パチンコ');drawRates();drawPeriods();calc();render();
 </script></body></html>
