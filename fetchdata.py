@@ -1,4 +1,3 @@
-
 import json,re,time,unicodedata,urllib.request
 from html.parser import HTMLParser
 from datetime import datetime,timezone,timedelta
@@ -23,7 +22,7 @@ def get(url):
         html=r.read().decode('utf-8','ignore')
     p=Tables();p.feed(html);return p.rows
 
-def parse(rows,kind):
+def parse(rows,kind,key=''):
     out=[]
     for c in rows:
         if len(c)<3:continue
@@ -38,7 +37,12 @@ def parse(rows,kind):
             parts=c[2].split('ボーナス')
             nums=[int(x) for x in re.findall(r'\d+',parts[0])]
             bonus=[int(x) for x in re.findall(r'\d+',parts[1])] if len(parts)>1 else []
-            out.append({'no':no,'date':date,'nums':nums,'bonus':bonus})
+            d={'no':no,'date':date,'nums':nums,'bonus':bonus}
+            # kuji-data: 回別/抽せん日/本数字/1等/1等口数/キャリーオーバー/販売実績額
+            if key in ('loto6','loto7') and len(c)>5:
+                amt=re.sub(r'[^0-9]','',unicodedata.normalize('NFKC',c[5]))
+                d['carryover']=int(amt) if amt else 0
+            out.append(d)
     return out
 
 GAMES={
@@ -84,7 +88,7 @@ for key,(kind,start,url) in GAMES.items():
     found={}
     for y in range(start,year+1):
         try:
-            for d in parse(get(url(y)),kind):found[d['no']]=d
+            for d in parse(get(url(y)),kind,key):found[d['no']]=d
             print(key,y,'ok',len(found))
         except Exception as e:
             print(key,y,'NG',e)
