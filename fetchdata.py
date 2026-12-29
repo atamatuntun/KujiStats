@@ -18,14 +18,14 @@ class Tables(HTMLParser):
 
 def get(url):
     last=None
-    for i in range(3): # 503等の一時的な失敗は待って再試行
+    for i in range(2): # 503等の一時的な失敗は待って再試行
         try:
             req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 (personal lottery stats)'})
-            with urllib.request.urlopen(req,timeout=30) as r:
+            with urllib.request.urlopen(req,timeout=10) as r:
                 html=r.read().decode('utf-8','ignore')
             p=Tables();p.feed(html);return p.rows
         except Exception as e:
-            last=e;time.sleep(3*(i+1))
+            last=e;time.sleep(2)
     raise last
 
 def parse(rows,kind,key=''):
@@ -94,8 +94,10 @@ except Exception:old={}
 old_games=old.get('games',{})
 data={}
 for key,(kind,start,url) in GAMES.items():
-    found={}
+    found={d['no']:d for d in old_games.get(key,[])}
+    old_years={int(d['date'][:4]) for d in found.values()}
     for y in range(start,year+1):
+        if y<year and y in old_years:continue # 過去年は保存済み分を使う（速い・消えない）
         try:
             for d in parse(get(url(y)),kind,key):found[d['no']]=d
             print(key,y,'ok',len(found))
