@@ -17,10 +17,16 @@ class Tables(HTMLParser):
             self.rows.append(self.row);self.row=None
 
 def get(url):
-    req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 (personal lottery stats)'})
-    with urllib.request.urlopen(req,timeout=30) as r:
-        html=r.read().decode('utf-8','ignore')
-    p=Tables();p.feed(html);return p.rows
+    last=None
+    for i in range(3): # 503等の一時的な失敗は待って再試行
+        try:
+            req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 (personal lottery stats)'})
+            with urllib.request.urlopen(req,timeout=30) as r:
+                html=r.read().decode('utf-8','ignore')
+            p=Tables();p.feed(html);return p.rows
+        except Exception as e:
+            last=e;time.sleep(3*(i+1))
+    raise last
 
 def parse(rows,kind,key=''):
     out=[]
@@ -83,6 +89,9 @@ def parse_prizes(rows,tiers):
     return out
 
 year=datetime.now(timezone(timedelta(hours=9))).year
+try:old=json.load(open('data.json'))
+except Exception:old={}
+old_games=old.get('games',{})
 data={}
 for key,(kind,start,url) in GAMES.items():
     found={}
@@ -92,6 +101,11 @@ for key,(kind,start,url) in GAMES.items():
             print(key,y,'ok',len(found))
         except Exception as e:
             print(key,y,'NG',e)
+            kept=0
+            for d in old_games.get(key,[]):
+                if d['date'].startswith(str(y)) and d['no'] not in found:
+                    found[d['no']]=d;kept+=1
+            if kept:print(key,y,'kept from old data.json',kept)
         time.sleep(0.4)
     arr=[found[k] for k in sorted(found)]
     missing=[i for i in range(1,arr[-1]['no']+1) if i not in found] if arr else []
@@ -103,6 +117,21 @@ except Exception:pass
 for key,tiers in TIERS.items():
     try:
         rows=get(f'https://www.mk-mode.com/rails/loto/{key}');got=parse_prizes(rows,tiers)
+        # 賞金ページにある最新回を、当選番号が未掲載なら補う
+        need={'numbers3':3,'numbers4':4,'loto6':6,'loto7':7,'miniloto':5}[key]
+        have={d['no'] for d in data.get(key,[])}
+        for c in rows:
+            c=[unicodedata.normalize('NFKC',x).strip() for x in c]
+            if len(c)>=3 and c[0].isdigit() and re.fullmatch(r'\d{4}[/-]\d{2}[/-]\d{2}',c[1]) and int(c[0]) not in have:
+                raw=re.findall(r'\d+',c[2])
+                if key.startswith('numbers') and len(raw)==1 and len(raw[0])==need:
+                    nums=[int(x) for x in raw[0]];bonus=[]
+                elif not key.startswith('numbers') and len(raw)>=need:
+                    nums=[int(x) for x in raw[:need]];bonus=[int(x) for x in raw[need:need+2]]
+                else:continue
+                data[key].append({'no':int(c[0]),'date':c[1].replace('/','-'),'nums':nums,'bonus':bonus})
+                have.add(int(c[0]));print(key,'supplemented latest',c[0],nums)
+        data[key].sort(key=lambda d:d['no'])
         if not got:print(key,'prize sample',rows[:8])
         prizes.setdefault(key,{}).update(got);print(key,'prizes',len(got),sorted(got)[-1:] if got else [])
     except Exception as e:print(key,'prize NG',e)
